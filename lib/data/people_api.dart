@@ -18,7 +18,7 @@ class PeopleApi {
 
   final http.Client _client;
   static const _host = 'randomuser.me';
-  static const _fields = 'name,location,email,login,dob,phone,id,picture,nat';
+  static const _fields = 'gender,name,location,email,login,dob,phone,id,picture,nat';
 
   Future<PeoplePage> getPeople({
     required String seed,

@@ -1,3 +1,5 @@
+import 'uz_names.dart';
+
 class Person {
   const Person({
     required this.uuid,
@@ -81,18 +83,20 @@ class Person {
   );
 
   factory Person.fromJson(Map<String, dynamic> json) {
-    final name = json['name'] as Map<String, dynamic>;
     final loc = json['location'] as Map<String, dynamic>;
     final pic = json['picture'] as Map<String, dynamic>;
     final dob = json['dob'] as Map<String, dynamic>;
     final coords = loc['coordinates'] as Map<String, dynamic>;
     final id = json['id'] as Map<String, dynamic>?;
+    final uuid = (json['login'] as Map<String, dynamic>)['uuid'] as String;
+    // the api has no uzbek people, so we give everyone an uzbek name
+    final uz = uzName(uuid, json['gender'] as String?);
 
     return Person(
-      uuid: (json['login'] as Map<String, dynamic>)['uuid'] as String,
-      firstName: name['first'] as String,
-      lastName: name['last'] as String,
-      email: json['email'] as String,
+      uuid: uuid,
+      firstName: uz.first,
+      lastName: uz.last,
+      email: '${uz.first}.${uz.last}@example.com'.toLowerCase().replaceAll("'", ''),
       phone: json['phone'] as String,
       city: loc['city'] as String,
       country: loc['country'] as String,
