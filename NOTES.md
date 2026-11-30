@@ -31,7 +31,23 @@
 - Search with the text inside the SQL string: `O'Brien` breaks the quote and SQLite throws a syntax error (and it is open to SQL injection). With `whereArgs` the value is sent apart from the SQL, so any character is just data. There is a test for this.
 - After T16 the old phone still has the old table, because `onCreate` runs only when the file does not exist. Fix 1: uninstall the app (users lose all favourites). Fix 2: raise the version and use `onUpgrade` with `ALTER TABLE`. Only fix 2 is ok for real users.
 - The API cannot give one person by id and every seed gives different people, so with only the uuid we could never show the favourite again, and never offline.
-- `SELECT nat, COUNT(*) FROM favourites GROUP BY nat` – run this in App Inspection on a phone and paste the result here.
+- `SELECT nat, COUNT(*) FROM favourites GROUP BY nat` on the database after the demo recording (two GB people starred):
+
+  ```
+  GB | 2
+  ```
+
+  Also checked: `PRAGMA user_version` = 2, `SELECT COUNT(*), AVG(age)` = `2 | 81.5`, and the note "Met at the conference" is on Julian May's row.
+- Search with `'%$text%'` pasted into the SQL and `O'Brien`: `OperationalError near "Brien": syntax error`. With `?` it just returns 0 rows.
+- Migration checked on the real app: made a version 1 file (no `note` column, one row), opened the app, and after it the file was version 2, had `note`, and the old row was still there. There is also a test for it.
+
+## Running it
+
+This laptop is Windows on ARM (Snapdragon). Google has no Android emulator for that, so the demo runs as the Windows build of the same app (sqflite uses its ffi version on desktop, see `main.dart`). The Android APK builds fine with `flutter build apk`. On Windows prefs are a JSON file in `%APPDATA%\com.example\people_book\shared_preferences.json` with keys like `flutter.page_size`. "Airplane mode" in the video is a firewall rule that blocks only this app.
+
+Funny API detail: some Finnish people come with `id.value` = `"NaNNA418undefined"`, so the API itself has bugs.
+
+`demo/people_book_demo.mp4` is the screen recording (46 s).
 
 ## Checkpoint questions
 
