@@ -47,7 +47,7 @@ This laptop is Windows on ARM (Snapdragon). Google has no Android emulator for t
 
 Funny API detail: some Finnish people come with `id.value` = `"NaNNA418undefined"`, so the API itself has bugs.
 
-`demo/people_book_demo.mp4` is the screen recording (46 s).
+`demo/people_book_demo_uz.mp4` is the screen recording (46 s).
 
 randomuser.me has no Uzbek people, so the app gives everyone an Uzbek name picked from their uuid (`uz_names.dart`). The rest (city, photo, phone) is real API data.
 
