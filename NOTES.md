@@ -37,7 +37,7 @@
   GB | 2
   ```
 
-  Also checked: `PRAGMA user_version` = 2, `SELECT COUNT(*), AVG(age)` = `2 | 81.5`, and the note "Met at the conference" is on Julian May's row.
+  Also checked: `PRAGMA user_version` = 2, `SELECT COUNT(*), AVG(age)` = `2 | 81.5`, and the note "Met at the conference" is on Dilshod Sobirov's row.
 - Search with `'%$text%'` pasted into the SQL and `O'Brien`: `OperationalError near "Brien": syntax error`. With `?` it just returns 0 rows.
 - Migration checked on the real app: made a version 1 file (no `note` column, one row), opened the app, and after it the file was version 2, had `note`, and the old row was still there. There is also a test for it.
 
@@ -48,6 +48,8 @@ This laptop is Windows on ARM (Snapdragon). Google has no Android emulator for t
 Funny API detail: some Finnish people come with `id.value` = `"NaNNA418undefined"`, so the API itself has bugs.
 
 `demo/people_book_demo.mp4` is the screen recording (46 s).
+
+randomuser.me has no Uzbek people, so the app gives everyone an Uzbek name picked from their uuid (`uz_names.dart`). The rest (city, photo, phone) is real API data.
 
 ## Checkpoint questions
 
