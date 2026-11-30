@@ -1,28 +1,47 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cubit/people_cubit.dart';
+import 'cubit/settings_cubit.dart';
 import 'data/people_api.dart';
+import 'data/settings_store.dart';
 import 'screens/people_screen.dart';
 
-void main() {
-  runApp(const App());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(App(settings: SettingsStore(prefs)));
 }
 
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({super.key, required this.settings});
+
+  final SettingsStore settings;
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider(
-      create: (_) => PeopleApi(),
-      child: MaterialApp(
-        title: 'People Book',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: Colors.teal),
-        home: BlocProvider(
-          create: (c) => PeopleCubit(c.read<PeopleApi>())..load(),
-          child: const PeopleScreen(),
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider(create: (_) => PeopleApi()),
+        RepositoryProvider.value(value: settings),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (c) => SettingsCubit(c.read<SettingsStore>())),
+          BlocProvider(
+            create: (c) => PeopleCubit(c.read<PeopleApi>(), c.read<SettingsStore>())..load(),
+          ),
+        ],
+        child: BlocBuilder<SettingsCubit, Settings>(
+          builder: (context, s) => MaterialApp(
+            title: 'People Book',
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(colorSchemeSeed: Colors.teal),
+            darkTheme: ThemeData(colorSchemeSeed: Colors.teal, brightness: Brightness.dark),
+            themeMode: s.darkMode ? ThemeMode.dark : ThemeMode.light,
+            home: const PeopleScreen(),
+          ),
         ),
       ),
     );

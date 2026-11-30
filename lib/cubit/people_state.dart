@@ -15,7 +15,12 @@ final class PeopleError extends PeopleState {
 }
 
 final class PeopleLoaded extends PeopleState {
-  const PeopleLoaded(this.people, {required this.seed, required this.page, this.loadingMore = false});
+  const PeopleLoaded(
+    this.people, {
+    required this.seed,
+    required this.page,
+    this.loadingMore = false,
+  });
   final List<Person> people;
   final String seed;
   final int page;
