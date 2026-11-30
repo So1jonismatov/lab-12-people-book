@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:people_book/data/favourites_db.dart';
 import 'package:people_book/models/person.dart';
@@ -47,6 +49,35 @@ void main() {
     await db.remove('1');
 
     expect(await db.isFavourite('1'), false);
+  });
+
+  test('upgrade from version 1 keeps rows and adds note', () async {
+    final path = '${Directory.systemTemp.createTempSync().path}/v1.db';
+    final old = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, _) => db.execute('''
+          CREATE TABLE favourites (
+            uuid TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL,
+            email TEXT NOT NULL, phone TEXT NOT NULL, city TEXT NOT NULL,
+            country TEXT NOT NULL, postcode TEXT NOT NULL, nat TEXT NOT NULL,
+            age INTEGER NOT NULL, thumbnail TEXT NOT NULL, picture TEXT NOT NULL,
+            birthday TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
+            id_value TEXT, saved_at INTEGER NOT NULL
+          )'''),
+      ),
+    );
+    final row = person('1', 'Amy').toMap()..remove('note');
+    await old.insert('favourites', {...row, 'saved_at': 1});
+    await old.close();
+
+    final v2 = await FavouritesDb.open(factory: databaseFactoryFfi, path: path);
+    await v2.updateNote('1', 'hello');
+    final all = await v2.all();
+    await v2.close();
+
+    expect(all.single.note, 'hello');
   });
 
   test('search finds names with a quote safely', () async {

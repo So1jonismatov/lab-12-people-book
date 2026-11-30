@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'cubit/favourites_cubit.dart';
 import 'cubit/people_cubit.dart';
@@ -12,6 +15,11 @@ import 'screens/people_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // sqflite has no plugin on desktop, so use the ffi one there
+  if (Platform.isWindows || Platform.isLinux) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
   final prefs = await SharedPreferences.getInstance();
   final db = await FavouritesDb.open();
   runApp(App(settings: SettingsStore(prefs), db: db));

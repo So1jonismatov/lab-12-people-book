@@ -32,7 +32,7 @@ class FavouritesScreen extends StatelessWidget {
               ),
               Expanded(
                 child: people.isEmpty
-                    ? const Center(child: Text('No favourites yet'))
+                    ? Center(child: Text(query.isEmpty ? 'No favourites yet' : 'No matches'))
                     : ListView.builder(
                         itemCount: people.length,
                         itemBuilder: (context, i) {
