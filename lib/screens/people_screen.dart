@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../cubit/people_cubit.dart';
 import '../cubit/settings_cubit.dart';
 import '../widgets/error_view.dart';
+import '../widgets/fav_star.dart';
 import '../widgets/person_tile.dart';
 import 'details_screen.dart';
+import 'favourites_screen.dart';
 import 'settings_screen.dart';
 
 class PeopleScreen extends StatelessWidget {
@@ -17,6 +19,13 @@ class PeopleScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('People'),
         actions: [
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FavouritesScreen()),
+            ),
+            child: const Text('Favourites'),
+          ),
           TextButton(
             onPressed: () =>
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
@@ -60,6 +69,7 @@ class PeopleScreen extends StatelessWidget {
                     final p = people[i];
                     return PersonTile(
                       p,
+                      trailing: FavStar(p),
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => DetailsScreen(p)),

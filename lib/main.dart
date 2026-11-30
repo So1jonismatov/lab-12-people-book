@@ -2,8 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'cubit/favourites_cubit.dart';
 import 'cubit/people_cubit.dart';
 import 'cubit/settings_cubit.dart';
+import 'data/favourites_db.dart';
 import 'data/people_api.dart';
 import 'data/settings_store.dart';
 import 'screens/people_screen.dart';
@@ -11,13 +13,15 @@ import 'screens/people_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  runApp(App(settings: SettingsStore(prefs)));
+  final db = await FavouritesDb.open();
+  runApp(App(settings: SettingsStore(prefs), db: db));
 }
 
 class App extends StatelessWidget {
-  const App({super.key, required this.settings});
+  const App({super.key, required this.settings, required this.db});
 
   final SettingsStore settings;
+  final FavouritesDb db;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +29,7 @@ class App extends StatelessWidget {
       providers: [
         RepositoryProvider(create: (_) => PeopleApi()),
         RepositoryProvider.value(value: settings),
+        RepositoryProvider.value(value: db),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -32,6 +37,7 @@ class App extends StatelessWidget {
           BlocProvider(
             create: (c) => PeopleCubit(c.read<PeopleApi>(), c.read<SettingsStore>())..load(),
           ),
+          BlocProvider(create: (c) => FavouritesCubit(c.read<FavouritesDb>())..load()),
         ],
         child: BlocBuilder<SettingsCubit, Settings>(
           builder: (context, s) => MaterialApp(

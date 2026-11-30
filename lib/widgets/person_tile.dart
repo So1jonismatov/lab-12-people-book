@@ -23,18 +23,20 @@ class Avatar extends StatelessWidget {
 }
 
 class PersonTile extends StatelessWidget {
-  const PersonTile(this.person, {super.key, this.onTap, this.trailing});
+  const PersonTile(this.person, {super.key, this.onTap, this.trailing, this.note});
 
   final Person person;
   final VoidCallback? onTap;
   final Widget? trailing;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
+    final where = '${person.city}, ${person.country} · ${person.nat}';
     return ListTile(
       leading: Avatar(person.thumbnail),
       title: Text(person.fullName, style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text('${person.city}, ${person.country} · ${person.nat}'),
+      subtitle: Text(note == null || note!.isEmpty ? where : '$where\n$note'),
       trailing: trailing,
       onTap: onTap,
     );
